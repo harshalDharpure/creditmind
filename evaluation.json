@@ -1,0 +1,11 @@
+{
+  "method": "Chronological 80/20 split of generated applications; seed 42",
+  "test": {
+    "samples": 800,
+    "brier_score": 0.2002,
+    "precision_at_0_5": 0.6872,
+    "recall_at_0_5": 0.4475,
+    "positive_rate": 0.405
+  },
+  "limitations": "Synthetic outcomes encode the generator assumptions; this is not an external validation or fairness assessment."
+}

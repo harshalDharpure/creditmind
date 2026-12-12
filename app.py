@@ -2,6 +2,7 @@
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from model import MODEL_PATH, predict
 
 def assess(data):
     values = []
@@ -13,8 +14,11 @@ def assess(data):
     income, debt, amount = values
     if not income or not amount:
         raise ValueError("Income and amount must be positive")
-    score = max(0, min(100, round(100 - 60 * debt / income - 15 * amount / (income * 12))))
-    return {"score": score, "decision": "Manual review required", "explanation": "Illustrative rule: 100 minus 60 times debt-to-income minus 15 times loan-to-annual-income, capped at 0–100."}
+    debt_ratio = debt / income
+    loan_ratio = amount / (income * 12)
+    model = json.loads(MODEL_PATH.read_text(encoding='utf-8'))
+    probability = predict(model, debt_ratio, loan_ratio)
+    return {"synthetic_probability": round(probability, 4), "decision": "Manual review required", "model_version": model['version'], "debt_to_income": round(debt_ratio, 4), "loan_to_annual_income": round(loan_ratio, 4), "contributions_to_log_odds": {"baseline": round(model['weights'][0], 4), "debt_to_income": round(model['weights'][1] * debt_ratio, 4), "loan_to_annual_income": round(model['weights'][2] * loan_ratio, 4)}, "explanation": "This model was trained on invented data. Its output is not a real default probability or lending recommendation."}
 
 class Handler(BaseHTTPRequestHandler):
     def send_content(self, status, content, content_type):

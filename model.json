@@ -1,0 +1,15 @@
+{
+  "version": "synthetic-logistic-v1",
+  "features": [
+    "debt_to_income",
+    "loan_to_annual_income"
+  ],
+  "weights": [
+    -3.653578335970172,
+    3.6548501935552746,
+    1.0427419947935017
+  ],
+  "dataset_seed": 42,
+  "training_rows": 3200,
+  "warning": "Synthetic research only; not a real default probability."
+}

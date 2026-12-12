@@ -1,8 +1,8 @@
 # CreditMind
 
-CreditMind explores a question a lending team faces every day: how can a reviewer understand the factors behind an affordability assessment? This repository currently contains an early local demonstration that calculates a transparent score from **synthetic numbers** and sends every case for manual review.
+CreditMind explores a question a lending team faces every day: how can a reviewer understand the factors behind an affordability assessment? This early local experiment trains a logistic regression model on **invented synthetic data** and sends every case for manual review.
 
-> **Project stage:** local prototype. This is a simple rule, not a trained credit model or a lending decision. Do not use it with real customer information or expose it to the public.
+> **Project stage:** local research prototype. Its model learns an invented data-generating process, not real credit risk. It cannot make lending decisions. Do not use it with real customer information or expose it to the public.
 
 ## Try it
 
@@ -16,13 +16,13 @@ Open http://127.0.0.1:8000, enter fictional monthly income, monthly debt payment
 
 ## What happens
 
-The browser sends the values to a local HTTP endpoint. The server validates them and calculates an illustrative score from debt relative to monthly income and loan amount relative to annual income. It returns the score and the rule used to calculate it. A higher score in this demonstration is not evidence of creditworthiness; every result says that manual review is required.
+The browser sends the values to a local HTTP endpoint. The server validates them and calculates debt relative to monthly income and loan amount relative to annual income. A small logistic model returns an illustrative probability and each feature's contribution to log-odds. These are not real default probabilities; every result requires manual review.
 
 ```mermaid
 flowchart LR
     A[Synthetic values] --> B[Input validation]
-    B --> C[Illustrative affordability rule]
-    C --> D[Score and explanation]
+    B --> C[Synthetic logistic model]
+    C --> D[Probability and feature contributions]
     D --> E[Manual review]
 ```
 
@@ -32,8 +32,10 @@ flowchart LR
 python -m unittest -v
 ```
 
-The current tests check an example calculation and reject invalid numeric inputs. They do not establish model quality, fairness, security, or production readiness.
+Retrain and reproduce the held-out synthetic evaluation with `python model.py`. It generates 4,000 applications with seed 42, trains on the first 3,200, and evaluates on the last 800. The recorded Brier score is **0.2002**, precision at 0.5 is **0.6872**, and recall at 0.5 is **0.4475**. These numbers measure agreement with the invented generator, not performance on real borrowers. See `evaluation.json` for the generated report.
+
+The tests check input validation, bounded inference, explanations, and training reproducibility. They do not establish fairness, security, or production readiness.
 
 ## What is missing
 
-There is no trained model, probability-of-default estimate, model calibration, fairness evaluation, database, authentication, audit trail, or live deployment. Future work needs synthetic data generation, leakage-resistant evaluation, a model registry, human review workflows, and a security review before this can become a useful portfolio demonstration. It must never make actual regulated lending decisions without appropriate governance and validation.
+There is no real-world validation, calibrated default estimate, fairness evaluation, database, authentication, audit trail, or live deployment. Future work needs appropriate data, stronger time-aware evaluation, model comparison and registry, human review workflows, and a security review. It must never make actual regulated lending decisions without appropriate governance and validation.
