@@ -2,7 +2,7 @@
 
 CreditMind explores a question a lending team faces every day: how can a reviewer understand the factors behind an affordability assessment? This early local experiment trains a logistic regression model on **invented synthetic data** and sends every case for manual review.
 
-> **Project stage:** local research prototype. Its model learns an invented data-generating process, not real credit risk. It cannot make lending decisions. Do not use it with real customer information or expose it to the public.
+> **Project stage:** live research prototype. Try the [CreditMind demo](https://creditmind-chi.vercel.app/). Its model learns an invented data-generating process, not real credit risk. It cannot make lending decisions or process real customer information.
 
 ## Try it
 
@@ -14,7 +14,7 @@ python app.py
 
 Open http://127.0.0.1:8000, choose one of the predefined fictional profiles, and select **Assess scenario**. Stop the server with Ctrl+C. The local API also supports synthetic custom inputs for development; it should not be publicly exposed.
 
-The separate Vercel function in `api/scenario.py` accepts only three predefined profiles and stores no data. This limited demonstration is prepared for deployment but has not yet been independently verified online.
+The separate Vercel function in `api/scenario.py` accepts only three predefined profiles and stores no data. The public page and two model scenarios were checked on 13 December 2026; the service has not received an independent security review.
 
 ## What happens
 
@@ -40,7 +40,7 @@ The tests check input validation, bounded inference, explanations, and training 
 
 ## What is missing
 
-There is no real-world validation, calibrated default estimate, fairness evaluation, database, authentication, audit trail, or live deployment. Future work needs appropriate data, stronger time-aware evaluation, model comparison and registry, human review workflows, and a security review. It must never make actual regulated lending decisions without appropriate governance and validation.
+There is no real-world validation, calibrated default estimate, fairness evaluation, database, authentication, audit trail, or production deployment. Future work needs appropriate data, stronger time-aware evaluation, model comparison and registry, human review workflows, and a security review. It must never make actual regulated lending decisions without appropriate governance and validation.
 
 <!-- ecosystem-links:start -->
 ## Explore the ecosystem
