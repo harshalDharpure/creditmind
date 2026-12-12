@@ -3,6 +3,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from model import MODEL_PATH, predict
+from urllib.parse import parse_qs, urlsplit
 
 def assess(data):
     values = []
@@ -36,6 +37,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_content(404, b'Not found', 'text/plain')
 
     def do_POST(self):
+        url = urlsplit(self.path)
+        if url.path == '/api/scenario':
+            from demo import run_scenario
+            try:
+                names = parse_qs(url.query).get('name', [])
+                if len(names) != 1:
+                    raise ValueError('Choose one predefined synthetic scenario')
+                return self.send_content(200, json.dumps(run_scenario(names[0])).encode(), 'application/json')
+            except ValueError:
+                return self.send_content(400, b'{"error":"Invalid scenario"}', 'application/json')
         if self.path != '/assess':
             return self.send_content(404, b'Not found', 'text/plain')
         try:

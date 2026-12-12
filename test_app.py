@@ -6,6 +6,7 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 from app import assess, Handler
 from model import evaluate, predict, synthetic_data, train
+from api.scenario import handler as VercelHandler
 
 class AssessmentTest(unittest.TestCase):
     def test_valid(self):
@@ -39,6 +40,25 @@ class AssessmentTest(unittest.TestCase):
             request = urllib.request.Request(url + '/assess', data=body, headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(request) as response:
                 self.assertEqual(json.load(response)['model_version'], 'synthetic-logistic-v1')
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join()
+
+    def test_public_scenarios_are_bounded(self):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), VercelHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base = f'http://127.0.0.1:{server.server_port}/api/scenario?name='
+            results = []
+            for name in ('lower-debt', 'higher-debt'):
+                with urllib.request.urlopen(urllib.request.Request(base + name, data=b'')) as response:
+                    results.append(json.load(response)['assessment']['synthetic_probability'])
+            self.assertLess(results[0], results[1])
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(urllib.request.Request(base + 'unknown', data=b''))
+            self.assertEqual(error.exception.code, 400)
         finally:
             server.shutdown()
             server.server_close()

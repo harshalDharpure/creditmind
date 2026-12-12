@@ -12,7 +12,9 @@ You need Python 3.10 or newer. No packages need to be installed.
 python app.py
 ```
 
-Open http://127.0.0.1:8000, enter fictional monthly income, monthly debt payments, and a requested loan amount, then select **Assess**. Stop the server with Ctrl+C.
+Open http://127.0.0.1:8000, choose one of the predefined fictional profiles, and select **Assess scenario**. Stop the server with Ctrl+C. The local API also supports synthetic custom inputs for development; it should not be publicly exposed.
+
+The separate Vercel function in `api/scenario.py` accepts only three predefined profiles and stores no data. This limited demonstration is prepared for deployment but has not yet been independently verified online.
 
 ## What happens
 
