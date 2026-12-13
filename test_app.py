@@ -35,7 +35,7 @@ class AssessmentTest(unittest.TestCase):
         try:
             url = f'http://127.0.0.1:{server.server_port}'
             with urllib.request.urlopen(url) as response:
-                self.assertIn(b'CreditMind', response.read())
+                self.assertIn(b'CreditRisk AI', response.read())
             body = json.dumps({'income': 100000, 'debt': 20000, 'amount': 500000}).encode()
             request = urllib.request.Request(url + '/assess', data=body, headers={'Content-Type': 'application/json'})
             with urllib.request.urlopen(request) as response:
